@@ -1,10 +1,20 @@
 {
   "domain": "zaehlerstand_report",
   "name": "Zählerstand-Report",
-  "after_dependencies": ["smtp"],
-  "codeowners": ["@it-infinity-de"],
+  "after_dependencies": [
+    "smtp"
+  ],
+  "categories": [
+    "energy.meters_monitoring",
+    "messaging_notifications.email_sms_calls"
+  ],
+  "codeowners": [
+    "@it-infinity-de"
+  ],
   "config_flow": true,
-  "dependencies": ["recorder"],
+  "dependencies": [
+    "recorder"
+  ],
   "documentation": "https://github.com/it-infinity-de/ha_energy-consumption-report",
   "integration_type": "service",
   "iot_class": "calculated",
