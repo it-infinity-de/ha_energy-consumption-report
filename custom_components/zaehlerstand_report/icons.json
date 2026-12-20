@@ -1,0 +1,22 @@
+{
+  "entity": {
+    "button": {
+      "test_report": {
+        "default": "mdi:email-fast-outline"
+      }
+    },
+    "sensor": {
+      "next_report": {
+        "default": "mdi:calendar-clock"
+      },
+      "last_report": {
+        "default": "mdi:email-check-outline"
+      }
+    }
+  },
+  "services": {
+    "send_report": {
+      "service": "mdi:email-newsletter"
+    }
+  }
+}

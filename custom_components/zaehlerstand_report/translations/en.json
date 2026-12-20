@@ -1,0 +1,266 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up meter reading report",
+        "description": "Creates a monthly to yearly report with meter readings, consumption, yearly forecast, costs and instalments and sends it as an HTML email via the SMTP integration.",
+        "sections": {
+          "zaehler": {
+            "name": "Meters",
+            "description": "Total meter sensors with long-term statistics (state_class total or total_increasing). At least one.",
+            "data": {
+              "heat_sensor": "Heat (district heating / heat meter, kWh)",
+              "water_sensor": "Water (m³)",
+              "strom_sensor": "Grid import (kWh)",
+              "pv_sensor": "PV / balcony solar yield (kWh)",
+              "export_sensor": "Grid export (kWh)"
+            },
+            "data_description": {
+              "heat_sensor": "Total meter with long-term statistics. Leave empty if not available.",
+              "water_sensor": "Total meter with long-term statistics.",
+              "strom_sensor": "Total meter with long-term statistics.",
+              "pv_sensor": "Total meter with long-term statistics.",
+              "export_sensor": "Optional, e.g. OBIS 2.8.0 from an optical reader. If set, total consumption is measured instead of estimated."
+            }
+          },
+          "bericht": {
+            "name": "Report & delivery",
+            "data": {
+              "notify_entity": "SMTP recipient",
+              "intervall": "Report interval",
+              "uhrzeit": "Send time",
+              "start_datum": "Reports starting from",
+              "haus": "Name (header/subject)",
+              "flaeche": "Living area",
+              "personen": "People in household"
+            },
+            "data_description": {
+              "notify_entity": "Notify entity of the SMTP integration.",
+              "uhrzeit": "On the 1st of the month, shortly after midnight so the previous month's statistics are complete.",
+              "start_datum": "Optional. No report is sent before this date."
+            }
+          },
+          "tarif_waerme": {
+            "name": "Tariff & instalment heat",
+            "description": "Gross prices.",
+            "data": {
+              "heat_ap": "Energy price",
+              "heat_fix": "Fixed costs per year",
+              "heat_abschlag": "Instalment",
+              "heat_anzahl": "Instalments per year"
+            },
+            "data_description": {
+              "heat_fix": "Base, capacity and metering charges combined."
+            }
+          },
+          "tarif_strom": {
+            "name": "Tariff & instalment electricity",
+            "description": "Gross prices.",
+            "data": {
+              "strom_ap": "Energy price",
+              "strom_gp": "Base price per year",
+              "strom_abschlag": "Instalment",
+              "strom_anzahl": "Instalments per year",
+              "pv_einspeisung": "Estimated export share of PV yield"
+            },
+            "data_description": {
+              "pv_einspeisung": "Share not used on site. Only used without an export meter."
+            }
+          },
+          "tarif_wasser": {
+            "name": "Tariff & instalment water",
+            "description": "Gross prices.",
+            "data": {
+              "wasser_preis": "Price incl. wastewater and base price",
+              "wasser_abschlag": "Instalment (water + wastewater)",
+              "wasser_anzahl": "Instalments per year"
+            }
+          },
+          "klassen": {
+            "name": "Comparison classes",
+            "description": "Upper limits for low, medium and elevated; above is 'too high'. Defaults: German Heizspiegel 2026 and Stromspiegel 2025, water around the BDEW average of 122 l per person and day.",
+            "data": {
+              "heat_k1": "Heat: low up to",
+              "heat_k2": "Heat: medium up to",
+              "heat_k3": "Heat: elevated up to",
+              "heat_ref": "Heat: average",
+              "strom_k1": "Electricity: low up to",
+              "strom_k2": "Electricity: medium up to",
+              "strom_k3": "Electricity: elevated up to",
+              "strom_ref": "Electricity: average",
+              "wasser_k1": "Water: low up to",
+              "wasser_k2": "Water: medium up to",
+              "wasser_k3": "Water: elevated up to",
+              "wasser_ref": "Water: average"
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "no_sensor": "Select at least one meter.",
+      "classes_order": "Class limits must be ascending (low < medium < elevated)."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Meter reading report",
+        "description": "Changes apply from the next report.",
+        "sections": {
+          "zaehler": {
+            "name": "Meters",
+            "description": "Total meter sensors with long-term statistics (state_class total or total_increasing). At least one.",
+            "data": {
+              "heat_sensor": "Heat (district heating / heat meter, kWh)",
+              "water_sensor": "Water (m³)",
+              "strom_sensor": "Grid import (kWh)",
+              "pv_sensor": "PV / balcony solar yield (kWh)",
+              "export_sensor": "Grid export (kWh)"
+            },
+            "data_description": {
+              "heat_sensor": "Total meter with long-term statistics. Leave empty if not available.",
+              "water_sensor": "Total meter with long-term statistics.",
+              "strom_sensor": "Total meter with long-term statistics.",
+              "pv_sensor": "Total meter with long-term statistics.",
+              "export_sensor": "Optional, e.g. OBIS 2.8.0 from an optical reader. If set, total consumption is measured instead of estimated."
+            }
+          },
+          "bericht": {
+            "name": "Report & delivery",
+            "data": {
+              "notify_entity": "SMTP recipient",
+              "intervall": "Report interval",
+              "uhrzeit": "Send time",
+              "start_datum": "Reports starting from",
+              "haus": "Name (header/subject)",
+              "flaeche": "Living area",
+              "personen": "People in household"
+            },
+            "data_description": {
+              "notify_entity": "Notify entity of the SMTP integration.",
+              "uhrzeit": "On the 1st of the month, shortly after midnight so the previous month's statistics are complete.",
+              "start_datum": "Optional. No report is sent before this date."
+            }
+          },
+          "tarif_waerme": {
+            "name": "Tariff & instalment heat",
+            "description": "Gross prices.",
+            "data": {
+              "heat_ap": "Energy price",
+              "heat_fix": "Fixed costs per year",
+              "heat_abschlag": "Instalment",
+              "heat_anzahl": "Instalments per year"
+            },
+            "data_description": {
+              "heat_fix": "Base, capacity and metering charges combined."
+            }
+          },
+          "tarif_strom": {
+            "name": "Tariff & instalment electricity",
+            "description": "Gross prices.",
+            "data": {
+              "strom_ap": "Energy price",
+              "strom_gp": "Base price per year",
+              "strom_abschlag": "Instalment",
+              "strom_anzahl": "Instalments per year",
+              "pv_einspeisung": "Estimated export share of PV yield"
+            },
+            "data_description": {
+              "pv_einspeisung": "Share not used on site. Only used without an export meter."
+            }
+          },
+          "tarif_wasser": {
+            "name": "Tariff & instalment water",
+            "description": "Gross prices.",
+            "data": {
+              "wasser_preis": "Price incl. wastewater and base price",
+              "wasser_abschlag": "Instalment (water + wastewater)",
+              "wasser_anzahl": "Instalments per year"
+            }
+          },
+          "klassen": {
+            "name": "Comparison classes",
+            "description": "Upper limits for low, medium and elevated; above is 'too high'. Defaults: German Heizspiegel 2026 and Stromspiegel 2025, water around the BDEW average of 122 l per person and day.",
+            "data": {
+              "heat_k1": "Heat: low up to",
+              "heat_k2": "Heat: medium up to",
+              "heat_k3": "Heat: elevated up to",
+              "heat_ref": "Heat: average",
+              "strom_k1": "Electricity: low up to",
+              "strom_k2": "Electricity: medium up to",
+              "strom_k3": "Electricity: elevated up to",
+              "strom_ref": "Electricity: average",
+              "wasser_k1": "Water: low up to",
+              "wasser_k2": "Water: medium up to",
+              "wasser_k3": "Water: elevated up to",
+              "wasser_ref": "Water: average"
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "no_sensor": "Select at least one meter.",
+      "classes_order": "Class limits must be ascending (low < medium < elevated)."
+    }
+  },
+  "selector": {
+    "intervall": {
+      "options": {
+        "monat": "Monthly (on the 1st)",
+        "quartal": "Quarterly (Jan 1, Apr 1, Jul 1, Oct 1)",
+        "halbjahr": "Half-yearly (Jan 1, Jul 1)",
+        "jahr": "Yearly (Jan 1)"
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "test_report": {
+        "name": "Send test report"
+      }
+    },
+    "sensor": {
+      "next_report": {
+        "name": "Next report"
+      },
+      "last_report": {
+        "name": "Last report"
+      }
+    }
+  },
+  "exceptions": {
+    "no_sensor": {
+      "message": "No meter is selected."
+    },
+    "smtp_missing": {
+      "message": "The action smtp.send_message is missing. Set up the SMTP integration (Home Assistant 2026.8 or later)."
+    },
+    "send_failed": {
+      "message": "Sending failed: {error}"
+    },
+    "entry_not_found": {
+      "message": "No meter reading report with ID {entry_id} found."
+    },
+    "entry_not_loaded": {
+      "message": "The meter reading report \"{title}\" is not loaded."
+    }
+  },
+  "services": {
+    "send_report": {
+      "name": "Send report",
+      "description": "Creates and sends the report now. As a test the cut-off is 'now' and the subject starts with TEST; otherwise the cut-off is today 00:00 as for the scheduled report.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Report",
+          "description": "The meter reading report entry."
+        },
+        "test": {
+          "name": "Test",
+          "description": "Cut-off 'now', subject prefixed with TEST."
+        }
+      }
+    }
+  }
+}

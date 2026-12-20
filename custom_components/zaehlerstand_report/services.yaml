@@ -1,0 +1,11 @@
+send_report:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: zaehlerstand_report
+    test:
+      default: true
+      selector:
+        boolean:

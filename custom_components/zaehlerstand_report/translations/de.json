@@ -1,0 +1,266 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Zählerstand-Report einrichten",
+        "description": "Erstellt monatlich bis jährlich einen Bericht mit Zählerständen, Verbrauch, Jahresprognose, Kosten und Abschlägen und versendet ihn als HTML-Mail über die SMTP-Integration.",
+        "sections": {
+          "zaehler": {
+            "name": "Zähler",
+            "description": "Gesamtzähler-Sensoren mit Langzeitstatistik (state_class total oder total_increasing). Mindestens einer.",
+            "data": {
+              "heat_sensor": "Wärme (Fernwärme/Wärmemengenzähler, kWh)",
+              "water_sensor": "Wasser (m³)",
+              "strom_sensor": "Strom-Netzbezug (kWh)",
+              "pv_sensor": "PV-/Balkonkraftwerk-Ertrag (kWh)",
+              "export_sensor": "Strom-Einspeisung (kWh)"
+            },
+            "data_description": {
+              "heat_sensor": "Gesamtzähler mit Langzeitstatistik. Leer lassen, wenn nicht vorhanden.",
+              "water_sensor": "Gesamtzähler mit Langzeitstatistik.",
+              "strom_sensor": "Gesamtzähler mit Langzeitstatistik.",
+              "pv_sensor": "Gesamtzähler mit Langzeitstatistik.",
+              "export_sensor": "Optional, z. B. OBIS 2.8.0 vom Lesekopf. Ist er gesetzt, wird der Gesamtstromverbrauch gemessen statt geschätzt."
+            }
+          },
+          "bericht": {
+            "name": "Bericht & Versand",
+            "data": {
+              "notify_entity": "SMTP-Empfänger",
+              "intervall": "Berichtsintervall",
+              "uhrzeit": "Versandzeit",
+              "start_datum": "Berichte erst ab",
+              "haus": "Bezeichnung (Kopfzeile/Betreff)",
+              "flaeche": "Wohnfläche",
+              "personen": "Personen im Haushalt"
+            },
+            "data_description": {
+              "notify_entity": "notify-Entität der SMTP-Integration.",
+              "uhrzeit": "Am 1. des Monats, etwas nach Mitternacht, damit die Statistik des Vormonats vollständig ist.",
+              "start_datum": "Optional. Vor diesem Datum wird kein Bericht versendet."
+            }
+          },
+          "tarif_waerme": {
+            "name": "Tarif & Abschlag Wärme",
+            "description": "Bruttopreise.",
+            "data": {
+              "heat_ap": "Arbeitspreis",
+              "heat_fix": "Fixkosten pro Jahr",
+              "heat_abschlag": "Abschlag",
+              "heat_anzahl": "Anzahl Abschläge pro Jahr"
+            },
+            "data_description": {
+              "heat_fix": "Grund-, Leistungs- und Verrechnungspreis zusammen."
+            }
+          },
+          "tarif_strom": {
+            "name": "Tarif & Abschlag Strom",
+            "description": "Bruttopreise.",
+            "data": {
+              "strom_ap": "Arbeitspreis",
+              "strom_gp": "Grundpreis pro Jahr",
+              "strom_abschlag": "Abschlag",
+              "strom_anzahl": "Anzahl Abschläge pro Jahr",
+              "pv_einspeisung": "Geschätzte Einspeisung des PV-Ertrags"
+            },
+            "data_description": {
+              "pv_einspeisung": "Anteil, der nicht selbst verbraucht wird. Nur ohne Einspeise-Zähler."
+            }
+          },
+          "tarif_wasser": {
+            "name": "Tarif & Abschlag Wasser",
+            "description": "Bruttopreise.",
+            "data": {
+              "wasser_preis": "Preis inkl. Abwasser und Grundpreis",
+              "wasser_abschlag": "Abschlag (Wasser + Abwasser)",
+              "wasser_anzahl": "Anzahl Abschläge pro Jahr"
+            }
+          },
+          "klassen": {
+            "name": "Vergleichsklassen",
+            "description": "Obergrenzen für niedrig, mittel und erhöht; darüber liegt „zu hoch“. Standard: Heizspiegel 2026 (Fernwärme, Baujahr ab 2002, 80–150 m²), Stromspiegel 2025 (Haus, 2 Personen, ohne elektrische Warmwasserbereitung), Wasser um den BDEW-Schnitt von 122 l pro Person und Tag.",
+            "data": {
+              "heat_k1": "Wärme: niedrig bis",
+              "heat_k2": "Wärme: mittel bis",
+              "heat_k3": "Wärme: erhöht bis",
+              "heat_ref": "Wärme: Durchschnitt",
+              "strom_k1": "Strom: niedrig bis",
+              "strom_k2": "Strom: mittel bis",
+              "strom_k3": "Strom: erhöht bis",
+              "strom_ref": "Strom: Durchschnitt",
+              "wasser_k1": "Wasser: niedrig bis",
+              "wasser_k2": "Wasser: mittel bis",
+              "wasser_k3": "Wasser: erhöht bis",
+              "wasser_ref": "Wasser: Durchschnitt"
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "no_sensor": "Bitte mindestens einen Zähler auswählen.",
+      "classes_order": "Die Klassengrenzen müssen aufsteigend sein (niedrig < mittel < erhöht)."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Zählerstand-Report",
+        "description": "Änderungen gelten ab dem nächsten Bericht.",
+        "sections": {
+          "zaehler": {
+            "name": "Zähler",
+            "description": "Gesamtzähler-Sensoren mit Langzeitstatistik (state_class total oder total_increasing). Mindestens einer.",
+            "data": {
+              "heat_sensor": "Wärme (Fernwärme/Wärmemengenzähler, kWh)",
+              "water_sensor": "Wasser (m³)",
+              "strom_sensor": "Strom-Netzbezug (kWh)",
+              "pv_sensor": "PV-/Balkonkraftwerk-Ertrag (kWh)",
+              "export_sensor": "Strom-Einspeisung (kWh)"
+            },
+            "data_description": {
+              "heat_sensor": "Gesamtzähler mit Langzeitstatistik. Leer lassen, wenn nicht vorhanden.",
+              "water_sensor": "Gesamtzähler mit Langzeitstatistik.",
+              "strom_sensor": "Gesamtzähler mit Langzeitstatistik.",
+              "pv_sensor": "Gesamtzähler mit Langzeitstatistik.",
+              "export_sensor": "Optional, z. B. OBIS 2.8.0 vom Lesekopf. Ist er gesetzt, wird der Gesamtstromverbrauch gemessen statt geschätzt."
+            }
+          },
+          "bericht": {
+            "name": "Bericht & Versand",
+            "data": {
+              "notify_entity": "SMTP-Empfänger",
+              "intervall": "Berichtsintervall",
+              "uhrzeit": "Versandzeit",
+              "start_datum": "Berichte erst ab",
+              "haus": "Bezeichnung (Kopfzeile/Betreff)",
+              "flaeche": "Wohnfläche",
+              "personen": "Personen im Haushalt"
+            },
+            "data_description": {
+              "notify_entity": "notify-Entität der SMTP-Integration.",
+              "uhrzeit": "Am 1. des Monats, etwas nach Mitternacht, damit die Statistik des Vormonats vollständig ist.",
+              "start_datum": "Optional. Vor diesem Datum wird kein Bericht versendet."
+            }
+          },
+          "tarif_waerme": {
+            "name": "Tarif & Abschlag Wärme",
+            "description": "Bruttopreise.",
+            "data": {
+              "heat_ap": "Arbeitspreis",
+              "heat_fix": "Fixkosten pro Jahr",
+              "heat_abschlag": "Abschlag",
+              "heat_anzahl": "Anzahl Abschläge pro Jahr"
+            },
+            "data_description": {
+              "heat_fix": "Grund-, Leistungs- und Verrechnungspreis zusammen."
+            }
+          },
+          "tarif_strom": {
+            "name": "Tarif & Abschlag Strom",
+            "description": "Bruttopreise.",
+            "data": {
+              "strom_ap": "Arbeitspreis",
+              "strom_gp": "Grundpreis pro Jahr",
+              "strom_abschlag": "Abschlag",
+              "strom_anzahl": "Anzahl Abschläge pro Jahr",
+              "pv_einspeisung": "Geschätzte Einspeisung des PV-Ertrags"
+            },
+            "data_description": {
+              "pv_einspeisung": "Anteil, der nicht selbst verbraucht wird. Nur ohne Einspeise-Zähler."
+            }
+          },
+          "tarif_wasser": {
+            "name": "Tarif & Abschlag Wasser",
+            "description": "Bruttopreise.",
+            "data": {
+              "wasser_preis": "Preis inkl. Abwasser und Grundpreis",
+              "wasser_abschlag": "Abschlag (Wasser + Abwasser)",
+              "wasser_anzahl": "Anzahl Abschläge pro Jahr"
+            }
+          },
+          "klassen": {
+            "name": "Vergleichsklassen",
+            "description": "Obergrenzen für niedrig, mittel und erhöht; darüber liegt „zu hoch“. Standard: Heizspiegel 2026 (Fernwärme, Baujahr ab 2002, 80–150 m²), Stromspiegel 2025 (Haus, 2 Personen, ohne elektrische Warmwasserbereitung), Wasser um den BDEW-Schnitt von 122 l pro Person und Tag.",
+            "data": {
+              "heat_k1": "Wärme: niedrig bis",
+              "heat_k2": "Wärme: mittel bis",
+              "heat_k3": "Wärme: erhöht bis",
+              "heat_ref": "Wärme: Durchschnitt",
+              "strom_k1": "Strom: niedrig bis",
+              "strom_k2": "Strom: mittel bis",
+              "strom_k3": "Strom: erhöht bis",
+              "strom_ref": "Strom: Durchschnitt",
+              "wasser_k1": "Wasser: niedrig bis",
+              "wasser_k2": "Wasser: mittel bis",
+              "wasser_k3": "Wasser: erhöht bis",
+              "wasser_ref": "Wasser: Durchschnitt"
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "no_sensor": "Bitte mindestens einen Zähler auswählen.",
+      "classes_order": "Die Klassengrenzen müssen aufsteigend sein (niedrig < mittel < erhöht)."
+    }
+  },
+  "selector": {
+    "intervall": {
+      "options": {
+        "monat": "Monatlich (jeweils am 1.)",
+        "quartal": "Quartalsweise (1.1., 1.4., 1.7., 1.10.)",
+        "halbjahr": "Halbjährlich (1.1., 1.7.)",
+        "jahr": "Jährlich (1.1.)"
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "test_report": {
+        "name": "Testbericht senden"
+      }
+    },
+    "sensor": {
+      "next_report": {
+        "name": "Nächster Bericht"
+      },
+      "last_report": {
+        "name": "Letzter Bericht"
+      }
+    }
+  },
+  "exceptions": {
+    "no_sensor": {
+      "message": "Es ist kein Zähler ausgewählt."
+    },
+    "smtp_missing": {
+      "message": "Die Aktion smtp.send_message fehlt. Bitte die SMTP-Integration einrichten (ab Home Assistant 2026.8)."
+    },
+    "send_failed": {
+      "message": "Versand fehlgeschlagen: {error}"
+    },
+    "entry_not_found": {
+      "message": "Kein Zählerstand-Report mit der ID {entry_id} gefunden."
+    },
+    "entry_not_loaded": {
+      "message": "Der Zählerstand-Report „{title}“ ist nicht geladen."
+    }
+  },
+  "services": {
+    "send_report": {
+      "name": "Bericht senden",
+      "description": "Erstellt den Bericht sofort und versendet ihn. Als Test ist der Stichtag „jetzt“ und der Betreff beginnt mit TEST; sonst ist der Stichtag heute 0 Uhr wie beim geplanten Versand.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Report",
+          "description": "Der Eintrag des Zählerstand-Reports."
+        },
+        "test": {
+          "name": "Test",
+          "description": "Stichtag „jetzt“, Betreff mit TEST."
+        }
+      }
+    }
+  }
+}

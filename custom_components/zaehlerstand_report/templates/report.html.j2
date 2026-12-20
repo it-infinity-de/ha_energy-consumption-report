@@ -1,0 +1,68 @@
+{%- macro de(x, dd=0) -%}{{ ('{:,.%df}' % dd).format(x | float(0)) | replace(',', '#') | replace('.', ',') | replace('#', '.') }}{%- endmacro -%}
+{%- macro cls(v, e) -%}{{ ['niedrig','mittel','erhöht','zu hoch'][e[1:4] | select('lt', v) | list | count] }}{%- endmacro -%}
+{%- macro res(ab, c) -%}{%- set x = ab - c -%}<b style='color:{{ '#1a7f37' if x >= 0 else '#b42318' }}'>{{ '+' if x >= 0 else '−' }}{{ de(x | abs) }} €</b> {{ 'Guthaben' if x >= 0 else 'Nachzahlung' }}{%- endmacro -%}
+{%- macro bullet(title, unit, val, e, ref, reflabel, color, extra) -%}<p style='font-family:Arial,Helvetica,sans-serif;font-size:13px;margin:14px 0 4px'><b>{{ title }}</b>: {{ de(val) }} {{ unit }} <span style='color:#666666'>· {{ reflabel }}: {{ de(ref) }} {{ unit }} · {{ extra }}</span></p><table cellpadding='0' cellspacing='0' width='100%'><tr><td width='{{ '%.1f' % ([99.5, [val / e[4] * 100, 0.5] | max] | min) }}%' style='background:{{ color }};height:10px;font-size:1px'>&nbsp;</td><td style='font-size:1px'>&nbsp;</td></tr></table><table cellpadding='0' cellspacing='0' width='100%'><tr>{% for i in range(4) %}<td width='{{ '%.1f' % ((e[i + 1] - e[i]) / e[4] * 100) }}%' style='background:{{ ['#f1f1f1','#e2e2e2','#d0d0d0','#bcbcbc'][i] }};font-family:Arial,Helvetica,sans-serif;font-size:10px;color:#666666;text-align:center;padding:2px 0'>{{ ['niedrig','mittel','erhöht','zu hoch'][i] }}</td>{% endfor %}</tr></table>{%- endmacro -%}
+{%- macro bars(title, mo, c1, c2, dd) -%}{%- set mx = [mo | map('sum') | max, 0.001] | max -%}<h3 style='font-family:Arial,Helvetica,sans-serif;font-size:14px;margin:18px 0 6px'>{{ title }}</h3><table cellpadding='0' cellspacing='0' width='100%'>{%- for x in mo -%}{%- set w1 = x[0] / mx * 100 -%}{%- set w2 = x[1] / mx * 100 -%}<tr><td style='font-family:Arial,sans-serif;font-size:11px;color:#666666;width:28px;padding:1px 4px'>{{ ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'][loop.index0] }}</td><td style='padding:1px 4px'><table cellpadding='0' cellspacing='0' width='100%'><tr>{% if w1 >= 0.5 %}<td width='{{ '%.1f' % w1 }}%' style='background:{{ c1 }};height:11px;font-size:1px'>&nbsp;</td>{% endif %}{% if w2 >= 0.5 %}<td width='{{ '%.1f' % w2 }}%' style='background:{{ c2 }};height:11px;font-size:1px'>&nbsp;</td>{% endif %}<td style='font-size:1px'>&nbsp;</td></tr></table></td><td style='font-family:Arial,sans-serif;font-size:11px;width:90px;text-align:right;padding:1px 4px;white-space:nowrap'>{% if x[0] > 0 %}{{ de(x[0], dd) }}{% endif %}{% if x[1] > 0 %} <span style='color:#999999'>{{ '+' if x[0] > 0 else '≈ ' }}{{ de(x[1], dd) }}</span>{% endif %}</td></tr>{%- endfor -%}</table>{%- endmacro -%}
+{%- set TD -%}style='font-family:Arial,Helvetica,sans-serif;font-size:13px;padding:6px 8px;border-bottom:1px solid #e7e7e7'{%- endset -%}
+{%- set TH -%}style='font-family:Arial,Helvetica,sans-serif;font-size:12px;padding:6px 8px;border-bottom:2px solid #c2c2c2;text-align:left;color:#666666'{%- endset -%}
+{%- set H3 -%}style='font-family:Arial,Helvetica,sans-serif;font-size:15px;margin:20px 0 6px'{%- endset -%}
+{%- set P = '' if ann else 'Prognose ' -%}
+{%- set h = d.heat -%}{%- set w = d.water -%}{%- set s = d.strom -%}{%- set v = d.pv -%}{%- set xe = d.ex -%}
+{%- set eh = [0, heat_k[0], heat_k[1], heat_k[2], heat_k[2] * 1.2] -%}
+{%- set es = [0, strom_k[0], strom_k[1], strom_k[2], strom_k[2] * 1.125] -%}
+{%- set f_w = personen * 365 / 1000 -%}
+{%- set ew = [0, wasser_k[0] * f_w, wasser_k[1] * f_w, wasser_k[2] * f_w, wasser_k[2] * f_w * 1.11] -%}
+{%- set rows = [['Wärme', h, 'kWh', 0], ['Wasser', w, 'm³', 1], ['Strom (Netz)', s, 'kWh', 0], ['PV-Ertrag', v, 'kWh', 0], ['Einspeisung', xe, 'kWh', 0]] | selectattr('1') | list -%}
+<div style='max-width:640px;margin:0 auto;font-family:Arial,Helvetica,sans-serif;color:#191919'>
+<h2 style='font-family:Arial,Helvetica,sans-serif;font-size:20px;margin:0 0 4px'>{{ 'TEST: ' if test_mode }}{{ titel | replace('&', '&amp;') }}</h2>
+<p style='font-size:12px;color:#666666;margin:0 0 12px'>{{ haus | e }} · Stichtag {{ d.sti }} Uhr{{ '' if ann else ' · Jahreswerte als Prognose (Restmonate = Vorjahresmonate)' }}</p>
+<h3 {{ H3 }}>Zählerstände</h3>
+<table cellpadding='0' cellspacing='0' width='100%' style='border-collapse:collapse'><tr>{% for c in (['Zähler', 'Stand 01.01.' ~ d.Y, 'Stand Stichtag', 'Verbrauch ' ~ d.Y] if ann else ['Zähler', 'Stand Stichtag', zeitraum ~ (' bisher' if d.teil else ''), 'seit 01.01.', 'Prognose ' ~ d.Y]) %}<th {{ TH }}>{{ c }}</th>{% endfor %}</tr>
+{%- for row in rows -%}{%- set x = row[1] -%}{%- set u = ' ' ~ row[2] -%}{%- set dd = row[3] -%}
+<tr><td {{ TD }}>{{ row[0] }}</td>{% if ann %}<td {{ TD }}>{{ de(x.s0, dd + 1) }}{{ u }}</td><td {{ TD }}>{{ de(x.e, dd + 1) }}{{ u }}</td><td {{ TD }}><b>{{ de(x.ytd, dd) }}{{ u }}</b></td>{% else %}<td {{ TD }}>{{ de(x.e, dd + 1) }}{{ u }}</td><td {{ TD }}>{{ de(x.q, dd) }}{{ u }}</td><td {{ TD }}>{{ de(x.ytd, dd) }}{{ u }}</td><td {{ TD }}>ca. {{ de(x.fc, dd) }}{{ u }}</td>{% endif %}</tr>
+{%- endfor -%}</table>
+<h3 {{ H3 }}>Kurzbewertung</h3>
+<ul style='font-size:13px;line-height:1.45;padding-left:18px;margin:0'>
+{%- if h %}{%- set hm2 = h.fc / flaeche %}
+<li><b>Wärme:</b> {{ P }}{{ de(h.fc) }} kWh = {{ de(hm2) }} kWh/m²·a bei {{ de(flaeche, 2) }} m², Klasse <b>{{ cls(hm2, eh) }}</b> (Ø {{ de(heat_k[3]) }} kWh/m²·a).{% if not ann and not d.teil and h.pq is not none %} {{ zeitraum }}: {{ de(h.q) }} kWh, gleicher Zeitraum im Vorjahr {{ de(h.pq) }} kWh.{% endif %}</li>
+{%- endif %}
+{%- if s %}
+<li><b>Strom:</b> {{ P }}{{ de(s.fc) }} kWh Netzbezug, Klasse <b>{{ cls(s.fc, es) }}</b> (Ø {{ de(strom_k[3]) }} kWh).{% if v %} Mit selbst genutztem PV-Strom{{ ' (gemessen)' if k.exok else '' }} ca. {{ de(k.gesamt) }} kWh gesamt ({{ cls(k.gesamt, es) }}).{% endif %}{% if not ann and not d.teil and s.pq is not none %} {{ zeitraum }}: {{ de(s.q) }} kWh, Vorjahreszeitraum {{ de(s.pq) }} kWh.{% endif %}</li>
+{%- endif %}
+{%- if w %}
+<li><b>Wasser:</b> {{ P }}{{ de(w.fc, 1) }} m³ = ca. {{ de(w.fc * 1000 / 365 / personen) }} l pro Person und Tag, Klasse <b>{{ cls(w.fc, ew) }}</b> (Ø {{ de(wasser_k[3]) }} l).{% if not ann and not d.teil and w.pq is not none %} {{ zeitraum }}: {{ de(w.q, 1) }} m³, Vorjahreszeitraum {{ de(w.pq, 1) }} m³.{% endif %}</li>
+{%- endif %}
+</ul>
+<h3 {{ H3 }}>Kosten, Abschläge &amp; Abrechnung {{ d.Y }}{{ '' if ann else ' (Prognose)' }}</h3>
+<table cellpadding='0' cellspacing='0' width='100%' style='border-collapse:collapse'><tr><th {{ TH }}>Medium</th><th {{ TH }}>Kosten</th><th {{ TH }}>Abschläge</th><th {{ TH }}>Ergebnis</th></tr>
+{%- if h %}<tr><td {{ TD }}>Wärme</td><td {{ TD }}>{{ de(k.hk) }} €</td><td {{ TD }}>{{ heat_anzahl | int }} × {{ de(heat_abschlag) }} € = {{ de(k.ha) }} €</td><td {{ TD }}>{{ res(k.ha, k.hk) }}</td></tr>{% endif %}
+{%- if s %}<tr><td {{ TD }}>Strom</td><td {{ TD }}>{{ de(k.sk) }} €</td><td {{ TD }}>{{ strom_anzahl | int }} × {{ de(strom_abschlag) }} € = {{ de(k.sa) }} €</td><td {{ TD }}>{{ res(k.sa, k.sk) }}</td></tr>{% endif %}
+{%- if w %}<tr><td {{ TD }}>Wasser/Abwasser</td><td {{ TD }}>{{ de(k.wk) }} €</td><td {{ TD }}>{{ wasser_anzahl | int }} × {{ de(wasser_abschlag) }} € = {{ de(k.wa) }} €</td><td {{ TD }}>{{ res(k.wa, k.wk) }}</td></tr>{% endif %}
+<tr><td {{ TD }}><b>Summe</b></td><td {{ TD }}><b>{{ de(k.hk + k.sk + k.wk) }} €</b></td><td {{ TD }}><b>{{ de(k.ha + k.sa + k.wa) }} €</b></td><td {{ TD }}>{{ res(k.ha + k.sa + k.wa, k.hk + k.sk + k.wk) }}</td></tr></table>
+<p style='font-size:11px;color:#666666;margin:6px 0 0'>{% if h %}Wärme: {{ de(h.fc) }} kWh × {{ de(heat_ap, 2) }} ct + {{ de(heat_fix, 2) }} € Fixkosten. {% endif %}{% if s %}Strom: {{ de(s.fc) }} kWh × {{ de(strom_ap, 2) }} ct + {{ de(strom_gp, 2) }} € Grundpreis. {% endif %}{% if w %}Wasser: {{ de(w.fc, 1) }} m³ × {{ de(wasser_preis, 2) }} €. {% endif %}Beträge brutto, gerundet.</p>
+{%- if v and s %}{%- set gem = 'gemessen' if k.exok else 'geschätzt' -%}{%- set evq = (k.eigen / v.fc * 100) if v.fc > 0 else 0 -%}{%- set aut = (k.eigen / k.gesamt * 100) if k.gesamt > 0 else 0 -%}
+<h3 {{ H3 }}>Solarstrom: Eigenverbrauch &amp; Autarkie {{ d.Y }}{{ '' if ann else ' (Prognose)' }}</h3>
+<table cellpadding='0' cellspacing='0' width='100%' style='border-collapse:collapse'>
+<tr><td {{ TD }}>PV-Ertrag</td><td {{ TD }} align='right'>{{ de(v.fc) }} kWh</td></tr>
+<tr><td {{ TD }}>davon selbst genutzt ({{ gem }})</td><td {{ TD }} align='right'>{{ de(k.eigen) }} kWh</td></tr>
+<tr><td {{ TD }}>davon eingespeist ({{ gem }})</td><td {{ TD }} align='right'>{{ de(k.einsp) }} kWh</td></tr>
+<tr><td {{ TD }}>Netzbezug</td><td {{ TD }} align='right'>{{ de(s.fc) }} kWh</td></tr>
+<tr><td {{ TD }}>Stromverbrauch gesamt</td><td {{ TD }} align='right'>{{ de(k.gesamt) }} kWh</td></tr>
+<tr><td {{ TD }}><b>Eigenverbrauchsquote</b> <span style='color:#666666;font-size:11px'>(selbst genutzt ÷ PV-Ertrag)</span></td><td {{ TD }} align='right'><b>{{ de(evq) }} %</b></td></tr>
+<tr><td {{ TD }}><b>Autarkiegrad</b> <span style='color:#666666;font-size:11px'>(selbst genutzt ÷ Verbrauch gesamt)</span></td><td {{ TD }} align='right'><b>{{ de(aut) }} %</b></td></tr>
+<tr><td {{ TD }}>Vermiedener Netzbezug <span style='color:#666666;font-size:11px'>(selbst genutzt × Arbeitspreis)</span></td><td {{ TD }} align='right'>ca. {{ de(k.eigen * strom_ap / 100) }} €</td></tr>
+</table>
+<p style='font-family:Arial,Helvetica,sans-serif;font-size:12px;margin:10px 0 3px'>PV-Ertrag: <span style='color:#f2a600'>■</span> selbst genutzt · <span style='color:#f8d98a'>■</span> eingespeist</p>
+<table cellpadding='0' cellspacing='0' width='100%'><tr>{% if evq >= 0.5 %}<td width='{{ '%.1f' % evq }}%' style='background:#f2a600;height:12px;font-size:1px'>&nbsp;</td>{% endif %}{% if evq <= 99.5 %}<td style='background:#f8d98a;height:12px;font-size:1px'>&nbsp;</td>{% endif %}</tr></table>
+<p style='font-family:Arial,Helvetica,sans-serif;font-size:12px;margin:8px 0 3px'>Verbrauch: <span style='color:#f2a600'>■</span> aus eigenem Solarstrom · <span style='color:#257de0'>■</span> aus dem Netz</p>
+<table cellpadding='0' cellspacing='0' width='100%'><tr>{% if aut >= 0.5 %}<td width='{{ '%.1f' % aut }}%' style='background:#f2a600;height:12px;font-size:1px'>&nbsp;</td>{% endif %}{% if aut <= 99.5 %}<td style='background:#257de0;height:12px;font-size:1px'>&nbsp;</td>{% endif %}</tr></table>
+{%- endif %}
+<h3 {{ H3 }}>Vergleich mit üblichen Verbräuchen</h3>
+{%- if h %}{{ bullet('Wärme', 'kWh/m²·a', h.fc / flaeche, eh, heat_k[3], 'Ø', '#f47230', 'Klasse: ' ~ cls(h.fc / flaeche, eh)) }}{% endif %}
+{%- if s %}{{ bullet('Strom (Netzbezug)', 'kWh/a', s.fc, es, strom_k[3], 'Ø', '#257de0', 'Klasse: ' ~ cls(s.fc, es) ~ ((', inkl. PV ca. ' ~ de(k.gesamt) ~ ' kWh = ' ~ cls(k.gesamt, es)) if v else '')) }}{% endif %}
+{%- if w %}{{ bullet('Wasser', 'm³/a', w.fc, ew, wasser_k[3] * f_w, 'Ø', '#00b894', 'Klasse: ' ~ cls(w.fc, ew) ~ ', ca. ' ~ de(w.fc * 1000 / 365 / personen) ~ ' l/Person·Tag') }}{% endif %}
+{%- if h %}{{ bars('Wärme pro Monat (kWh)', h.mo, '#f47230', '#fbc7ac', 0) }}{% endif %}
+{%- if s %}{{ bars('Strom-Netzbezug pro Monat (kWh)', s.mo, '#257de0', '#a8cbf3', 0) }}{% endif %}
+{%- if w %}{{ bars('Wasser pro Monat (m³)', w.mo, '#00b894', '#99e3d4', 1) }}{% endif %}
+<p style='font-size:11px;color:#666666;margin:16px 0 0'>{% if not ann %}Helle Balken bzw. graue Werte = Prognose aus dem jeweiligen Vorjahresmonat. {% endif %}{% if v and s and k.exok %}Strom gesamt: Netzbezug + PV-Ertrag − gemessene Einspeisung. {% elif v and s %}Strom gesamt: Annahme {{ de(pv_einspeisung) }} % des PV-Ertrags werden eingespeist.{% if k.exteil %} Der Einspeise-Zähler hat erst Statistikdaten ab {{ xe.von[5:] }}/{{ xe.von[:4] }}, der PV-Zähler ab {{ v.von[5:] }}/{{ v.von[:4] }}; die gemessene Einspeisung deckt das Jahr daher noch nicht ab.{% endif %} {% endif %}Quelle: Home Assistant Langzeitstatistik. Wohnfläche {{ de(flaeche, 2) }} m², {{ personen | int }} Personen.</p>
+</div>

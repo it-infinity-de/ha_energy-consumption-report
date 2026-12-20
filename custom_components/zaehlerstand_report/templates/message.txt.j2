@@ -1,0 +1,8 @@
+{%- macro de(x, dd=0) -%}{{ ('{:,.%df}' % dd).format(x | float(0)) | replace(',', '#') | replace('.', ',') | replace('#', '.') }}{%- endmacro -%}
+{%- macro r(ab, c) -%}{{ de((ab - c) | abs) }} € {{ 'Guthaben' if ab >= c else 'Nachzahlung' }}{%- endmacro -%}
+{{ 'TEST: ' if test_mode }}{{ titel }} – {{ haus }} (Stichtag {{ d.sti }})
+{% if d.heat %}Wärme: {{ de(d.heat.fc) }} kWh -> {{ r(k.ha, k.hk) }}
+{% endif %}{% if d.strom %}Strom Netz: {{ de(d.strom.fc) }} kWh -> {{ r(k.sa, k.sk) }}
+{% endif %}{% if d.pv and d.strom and d.pv.fc > 0 and k.gesamt > 0 %}Solar: Eigenverbrauchsquote {{ de(k.eigen / d.pv.fc * 100) }} %, Autarkiegrad {{ de(k.eigen / k.gesamt * 100) }} %{{ '' if k.exok else ' (geschätzt)' }}
+{% endif %}{% if d.water %}Wasser: {{ de(d.water.fc, 1) }} m³ -> {{ r(k.wa, k.wk) }}
+{% endif %}Summe: {{ r(k.ha + k.sa + k.wa, k.hk + k.sk + k.wk) }}{{ '' if ann else ' (Prognose)' }}
